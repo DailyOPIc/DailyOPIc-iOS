@@ -158,9 +158,9 @@ final class WebShellModel: NSObject {
 
     private static func adErrorMessage(_ error: Error) -> String {
         if let api = error as? APIClientError, api.isRewardQuotaExhausted {
-            return "오늘 광고로 받을 수 있는 토큰을 모두 받았어요. 내일 다시 받을 수 있어요."
+            return "오늘 광고로 받을 수 있는 AI 분석 횟수를 모두 받았어요. 내일 다시 받을 수 있어요."
         }
-        if let ad = error as? AdService.AdError, case .notEarned = ad { return "광고를 끝까지 보면 토큰을 받을 수 있어요." }
+        if let ad = error as? AdService.AdError, case .notEarned = ad { return "광고를 끝까지 보면 AI 분석 1회를 받을 수 있어요." }
         if let ad = error as? AdService.AdError { return ad.localizedDescription }
         return "광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
     }
