@@ -15,15 +15,34 @@ struct PaywallTests {
         #expect(PaywallPlanCopy.copy(for: .free).plan == .free)
     }
 
-    /// 데일리 토큰 수는 백엔드 `plans.py`의 `practice_daily`가 진실이다.
+    /// 하루 AI 분석 횟수는 백엔드 `plans.py`의 `practice_daily`가 진실이다.
     /// 한쪽만 바뀌면 페이월이 지키지 못할 약속을 하게 된다.
-    @Test func dailyTokenCountsMatchServerPracticeDailyLimits() {
+    @Test func dailyAnalysisCountsMatchServerPracticeDailyLimits() {
         let expected: [PlanEntitlement: String] = [.basic: "3", .plus: "10", .pro: "20"]
         for copy in PaywallPlanCopy.paid {
-            let tokenLine = copy.benefits.first { $0.contains("데일리 토큰") }
-            #expect(tokenLine == "매일 데일리 토큰 \(expected[copy.plan]!)개")
+            let line = copy.benefits.first { $0.hasPrefix("하루 AI 분석") }
+            #expect(line == "하루 AI 분석 \(expected[copy.plan]!)회")
         }
-        #expect(PaywallPlanCopy.free.benefits.first?.hasPrefix("매일 데일리 토큰 1개") == true)
+        #expect(PaywallPlanCopy.free.benefits.contains { $0.hasPrefix("하루 AI 분석 1회") })
+    }
+
+    /// 충전형 재화로 보이는 '토큰' 표현과 없어진 랜덤 스피킹은 쓰지 않는다(웹 요금제와 같은 말).
+    @Test func copyUsesAnalysisCountsNotTokens() {
+        let allCopy = (PaywallPlanCopy.paid + [PaywallPlanCopy.free])
+            .flatMap { [$0.tagline] + $0.benefits }
+            + PaywallComparisonRow.all.flatMap { [$0.title] + $0.values }
+        for line in allCopy {
+            #expect(!line.contains("토큰"), "\(line) 에 '토큰' 표현이 있다")
+            #expect(!line.contains("랜덤 스피킹"), "\(line) 이 없어진 랜덤 스피킹을 말한다")
+        }
+    }
+
+    /// 광고는 무료 플랜에만 있다(서버 ads_enabled). 유료 플랜은 모두 '광고 없음'을 말한다.
+    @Test func onlyPaidPlansPromiseNoAds() {
+        for copy in PaywallPlanCopy.paid {
+            #expect(copy.benefits.contains("광고 없음"))
+        }
+        #expect(!PaywallPlanCopy.free.benefits.contains("광고 없음"))
     }
 
     /// 서버가 강제하지 않거나 앱에서 도달할 수 없는 혜택은 광고하지 않는다.
@@ -42,9 +61,9 @@ struct PaywallTests {
         }
     }
 
-    /// 앱 화면이 웹앱으로 바뀐 뒤 없어진 기능(광고 · 캘린더 자동화 · 일정 알림)은 어떤 플랜도 약속하지 않는다.
+    /// 앱 화면이 웹앱으로 바뀐 뒤 없어진 기능(캘린더 자동화 · 일정 알림)은 어떤 플랜도 약속하지 않는다.
     @Test func copyNeverPromisesRemovedNativeFeatures() {
-        let removed = ["광고", "캘린더", "역산", "재조정", "알림", "학습 계획"]
+        let removed = ["캘린더", "역산", "재조정", "알림", "학습 계획"]
         let allCopy = (PaywallPlanCopy.paid + [PaywallPlanCopy.free])
             .flatMap { [$0.tagline] + $0.benefits }
             + PaywallComparisonRow.all.flatMap { [$0.title] + $0.values }

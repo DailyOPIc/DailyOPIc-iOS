@@ -111,21 +111,21 @@ struct PaywallView: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - 데일리 토큰 설명
+    // MARK: - 하루 AI 분석 횟수 설명
 
     private var dailyTokenExplainer: some View {
         VStack(alignment: .leading, spacing: AppSpacing.xs) {
             HStack(spacing: AppSpacing.xs) {
                 DailyTokenIcon(size: 28)
-                Text("데일리 토큰")
+                Text("하루 AI 분석 횟수")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppPalette.primary)
             }
 
-            Text("새로운 Daily 문제 세트를 받을 때 토큰 1개, AI 분석 1회에 토큰 1개를 써요.")
+            Text("학습 단계의 답변을 AI로 분석할 때 1회씩 써요. 매일 자정에 다시 채워져요.")
                 .font(AppTypography.body)
                 .foregroundStyle(AppPalette.ink)
-            Text("녹음과 다시 녹음, 이미 받은 결과를 다시 보는 것은 토큰을 쓰지 않아요. 모의고사는 토큰과 별개로 플랜별 횟수만큼 응시해요.")
+            Text("녹음과 다시 녹음, 이미 받은 결과를 다시 보는 것은 횟수를 쓰지 않아요. 모의고사는 별도로 플랜별 횟수만큼 응시해요.")
                 .font(AppTypography.footnote)
                 .foregroundStyle(AppPalette.secondaryInk)
         }

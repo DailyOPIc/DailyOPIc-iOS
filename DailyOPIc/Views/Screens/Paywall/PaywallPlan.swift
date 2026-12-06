@@ -37,17 +37,18 @@ struct PaywallPlanCopy: Identifiable, Sendable {
 
     var id: String { plan.rawValue }
 
-    // 앱 화면이 웹앱으로 바뀌면서(2.3.0) 광고 · 학습 캘린더 자동화 · 일정 알림은 없어졌다.
-    // 여기는 지금 실제로 쓸 수 있는 것만 말한다(토큰 수 · 모의고사 횟수는 서버 plans.py가 진실).
-    // 랜덤 스피킹 · 오픽게임의 무료 하루 한도(각 5회)는 웹 src/lib/limits.ts.
+    // 앱 화면은 웹앱이다(2.3.0~). 여기는 지금 실제로 쓸 수 있는 것만 말하고, 웹 요금제(DailyOPIc-FE src/site.ts)와 같게 둔다.
+    // 숫자의 진실: 하루 AI 분석 · 모의고사 · 광고 보상 횟수는 서버 plans.py, 무료 하루 10단계는 routes.py PATH,
+    // 오픽게임 게임마다 하루 5판은 routes.py GAME_PLAYS_PER_DAY. 무료 플랜에만 광고(배너 · 보상형)가 있다.
     static let free = PaywallPlanCopy(
         plan: .free,
         tagline: "가볍게 시작해 보기",
         benefits: [
-            "매일 데일리 토큰 1개",
+            "학습 단계 하루 10단계",
+            "하루 AI 분석 1회 (광고 보면 하루 최대 5회 더)",
             "예상 등급 · 강점 · 개선점 · 5영역 피드백",
             "모의고사 1회 체험",
-            "랜덤 스피킹 · 오픽게임 하루 5회씩",
+            "오픽게임 게임마다 하루 5판",
         ]
     )
 
@@ -57,30 +58,33 @@ struct PaywallPlanCopy: Identifiable, Sendable {
             plan: .basic,
             tagline: "매일 꾸준히 준비",
             benefits: [
-                "매일 데일리 토큰 3개",
+                "학습 단계 제한 없이 이어서",
+                "하루 AI 분석 3회",
                 "결과 전체 해제 — 교정 답안 · 모범 답안 · 목표 등급까지",
                 "모의고사 매일 1회",
-                "랜덤 스피킹 · 오픽게임 무제한",
+                "광고 없음",
             ]
         ),
         PaywallPlanCopy(
             plan: .plus,
             tagline: "시험 전 집중 준비",
             benefits: [
-                "매일 데일리 토큰 10개",
+                "학습 단계 제한 없이 이어서",
+                "하루 AI 분석 10회",
                 "베이직의 결과 분석 그대로",
                 "모의고사 하루 3회",
-                "랜덤 스피킹 · 오픽게임 무제한",
+                "광고 없음",
             ]
         ),
         PaywallPlanCopy(
             plan: .pro,
             tagline: "가장 많이 연습하기",
             benefits: [
-                "매일 데일리 토큰 20개",
+                "학습 단계 제한 없이 이어서",
+                "하루 AI 분석 20회",
                 "플러스의 결과 분석 그대로",
                 "모의고사 하루 5회",
-                "랜덤 스피킹 · 오픽게임 무제한",
+                "광고 없음",
             ]
         ),
     ]
@@ -100,10 +104,11 @@ struct PaywallComparisonRow: Identifiable, Sendable {
     /// 플랜별로 **실제로 다른** 항목만 넣는다. 차이가 없는 줄은 비교표를 길게 할 뿐
     /// 결정에 도움이 되지 않는다.
     static let all: [PaywallComparisonRow] = [
-        PaywallComparisonRow(title: "데일리 토큰", values: ["1", "3", "10", "20"]),
+        PaywallComparisonRow(title: "학습 단계", values: ["하루 10단계", "제한 없음", "제한 없음", "제한 없음"]),
+        PaywallComparisonRow(title: "하루 AI 분석", values: ["1회", "3회", "10회", "20회"]),
         PaywallComparisonRow(title: "AI 결과 분석", values: ["요약", "전체", "전체", "전체"]),
         PaywallComparisonRow(title: "모의고사", values: ["1회 체험", "매일 1회", "하루 3회", "하루 5회"]),
-        PaywallComparisonRow(title: "랜덤 스피킹 · 오픽게임", values: ["하루 5회씩", "무제한", "무제한", "무제한"]),
+        PaywallComparisonRow(title: "광고", values: ["있음", "없음", "없음", "없음"]),
     ]
 
     static let planColumns: [PlanEntitlement] = [.free, .basic, .plus, .pro]
